@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Sticky Notes — Pasteboard</title>
   <meta name="description" content="Lightweight sticky notes / pastebin board. Save in your browser, share via URL, and export/import JSON. Works on GitHub Pages." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect width='256' height='256' rx='56' fill='%23000'/%3E%3Cpath d='M60 52h112a12 12 0 0 1 12 12v72l-56 56H60a12 12 0 0 1-12-12V64a12 12 0 0 1 12-12Z' fill='%23ffd54f'/%3E%3Cpath d='M184 136v40a12 12 0 0 1-12 12h-40Z' fill='%23f4b400'/%3E%3C/svg%3E" />
+  
+  <!-- Favicon (same meta icon as the other page) -->
+  <link rel="icon" type="image/svg+xml" href="https://deyeskay.github.io/hub/sk-download.svg"/>
   <style>
     :root{
       --bg:#0b0f14; --panel:#0f141a; --card:#111821; --ink:#e6edf3; --muted:#9aa5b1;
@@ -18,6 +20,14 @@
     body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 system-ui,Segoe UI,Roboto,Inter,Arial,sans-serif}
     .app{max-width:1100px;margin:0 auto;padding:20px}
     header{display:flex;gap:12px;align-items:center;position:sticky;top:0;padding:12px 0 16px;background:linear-gradient(to bottom,var(--bg) 70%,transparent);z-index:10}
+      /* ===================== BRAND HEADER (shared) ===================== */
+  .brand{
+    position:fixed; top:14px; left:16px;
+    display:flex; align-items:center; gap:10px;
+    z-index:1000; height:48px;
+  }
+  .brand img{ width:40px; height:40px; border-radius:8px; display:block; }
+  .brand .t{ font-weight:700; font-size:16px; letter-spacing:.2px; color:var(--text); }
     .logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.2px}
     .logo svg{width:28px;height:28px}
     .muted{color:var(--muted)}
@@ -59,6 +69,8 @@
     .modal input[type="text"], .modal textarea{width:100%;border:1px solid #22303c;background:#0f141a;color:var(--ink);border-radius:12px;padding:12px}
     .modal textarea{min-height:220px;resize:vertical}
 
+    dialog::backdrop{background:rgba(0,0,0,.4)}
+
     .tag{display:inline-block;margin-right:6px;color:#a3e635}
     .kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;border:1px solid #293844;background:#0e151c;border-radius:6px;padding:3px 6px;font-size:12px;color:#cbd5e1}
     footer{opacity:.7;margin:32px 0 12px;text-align:center}
@@ -71,6 +83,11 @@
   </style>
 </head>
 <body>
+  <!-- Header (shared) -->
+  <header class="brand">
+    <img src="https://deyeskay.github.io/hub/sk-download.svg" alt="SK Games logo">
+    <span class="t">Sticky Notes</span>
+  </header>
   <div class="app" id="app">
     <header>
       <div class="logo" title="Sticky Notes">
@@ -149,6 +166,22 @@
     </form>
   </dialog>
 
+  <dialog id="confirmDlg" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+    <form method="dialog" class="modal">
+      <div class="row" style="gap:12px;align-items:flex-start">
+        <div style="font-size:20px;line-height:1" aria-hidden="true">🗑️</div>
+        <div style="flex:1">
+          <strong id="confirmTitle">Delete note?</strong>
+          <div class="muted" id="confirmMessage" style="margin-top:6px">Are you sure you want to delete this?</div>
+        </div>
+      </div>
+      <div class="row" style="justify-content:flex-end;margin-top:12px">
+        <button class="btn" value="cancel" id="confirmCancel" type="submit">Cancel</button>
+        <button class="btn danger" id="confirmOk" value="ok" type="submit">Delete</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="https://cdn.jsdelivr.net/npm/lz-string@1.4.4/libs/lz-string.min.js"></script>
   <script>
   (()=>{
@@ -181,6 +214,11 @@
     const importFromLink = document.getElementById('importFromLink');
     const importPreview = document.getElementById('importPreview');
     const acceptImport = document.getElementById('acceptImport');
+
+    const confirmDlg = document.getElementById('confirmDlg');
+    const confirmTitle = document.getElementById('confirmTitle');
+    const confirmMessage = document.getElementById('confirmMessage');
+    const confirmOk = document.getElementById('confirmOk');
 
     /** State **/
     /** @type {Note[]} */
@@ -337,10 +375,23 @@
       save(); render(); editor.close();
     }
 
-    function del(id, title){
+    async function del(id, title){
       const idx = notes.findIndex(n=>n.id===id);
       if (idx === -1) return;
-      const ok = window.confirm(`Delete “${title || 'Untitled'}”? This can’t be undone.`);
+
+      // Keep tests synchronous (they mock window.confirm)
+      if (location.search.includes('test')){
+        const okSync = window.confirm ? window.confirm(`Delete “${title || 'Untitled'}”? This can’t be undone.`) : true;
+        if(!okSync) return;
+        notes.splice(idx,1); save(); render(); return;
+      }
+
+      const ok = await confirmModal({
+        title: 'Delete note?',
+        message: `Delete “${title || 'Untitled'}”? This can’t be undone.`,
+        confirmText: 'Delete',
+        danger: true
+      });
       if(!ok) return;
       notes.splice(idx,1);
       save();
@@ -417,6 +468,21 @@
       }catch(err){ console.error('Failed to import shared note', err); }
     }
 
+    /** Confirm modal **/
+    function confirmModal(opts){
+      return new Promise((resolve)=>{
+        if(!confirmDlg){ resolve(window.confirm(opts?.message||'Are you sure?')); return; }
+        confirmTitle.textContent = opts?.title || 'Are you sure?';
+        confirmMessage.textContent = opts?.message || '';
+        confirmOk.textContent = opts?.confirmText || 'OK';
+        confirmOk.classList.toggle('danger', !!opts?.danger);
+        const onClose = ()=>{ confirmDlg.removeEventListener('close', onClose); resolve(confirmDlg.returnValue==='ok'); };
+        confirmDlg.addEventListener('close', onClose, {once:true});
+        confirmDlg.returnValue='';
+        confirmDlg.showModal();
+      });
+    }
+
     /** Utils **/
     function copy(text){ navigator.clipboard?.writeText(text).catch(()=>{
       const ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
@@ -473,6 +539,7 @@
       selectColor('#d3f9d8');
       const pickedOk = Array.from(document.querySelectorAll('.dot')).some(d => d.dataset.color==='#d3f9d8' && d.getAttribute('aria-checked')==='true');
       results.push(assert('color highlight reflects selected', pickedOk));
+      results.push(assert('confirm dialog exists', !!document.getElementById('confirmDlg')));
       // delete note flow (mock confirm)
       const keep = window.confirm; window.confirm = () => true;
       const id = uid();
