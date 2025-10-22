@@ -13,21 +13,23 @@
       --bg:#0b0f14; --panel:#0f141a; --card:#111821; --ink:#e6edf3; --muted:#9aa5b1;
       --brand:#4cc9f0; --ring:#52e0a2; --danger:#ff6b6b; --pin:#ffd166;
       --grid-gap:16px; --radius:16px; --shadow:0 8px 24px rgba(0,0,0,.3);
-      --yellow:#fff3bf; --pink:#ffd6e7; --green:#d3f9d8; --blue:#d0ebff; --violet:#e5dbff; --white:#fff;
+      --yellow:#fff3bf; --pink:#ffd6e7; --green:#d3f9d8; --blue:#d0ebff; --violet:#e5dbff; --white:#fff; --text: var(--ink);
     }
     *{box-sizing:border-box}
     html,body{height:100%}
     body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 system-ui,Segoe UI,Roboto,Inter,Arial,sans-serif}
     .app{max-width:1100px;margin:0 auto;padding:20px}
     header{display:flex;gap:12px;align-items:center;position:sticky;top:0;padding:12px 0 16px;background:linear-gradient(to bottom,var(--bg) 70%,transparent);z-index:10}
-      /* ===================== BRAND HEADER (shared) ===================== */
-  .brand{
-    position:fixed; top:14px; left:16px;
-    display:flex; align-items:center; gap:10px;
-    z-index:1000; height:48px;
-  }
-  .brand img{ width:40px; height:40px; border-radius:8px; display:block; }
-  .brand .t{ font-weight:700; font-size:16px; letter-spacing:.2px; color:var(--text); }
+
+    /* ===================== BRAND HEADER (shared) ===================== */
+    .brand{
+      position:fixed; top:14px; left:16px;
+      display:flex; align-items:center; gap:10px;
+      z-index:1000; height:48px;
+    }
+    .brand img{ width:40px; height:40px; border-radius:8px; display:block; }
+    .brand .t{ font-weight:700; font-size:16px; letter-spacing:.2px; color:var(--text); }
+
     .logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.2px}
     .logo svg{width:28px;height:28px}
     .muted{color:var(--muted)}
@@ -39,17 +41,33 @@
     .btn:focus,.btn:hover{border-color:var(--brand)}
     .btn.primary{background:linear-gradient(180deg,#1d2b36,#17222c);border-color:#2a3a49}
     .btn.danger{border-color:#432; background:#26161a}
+
     .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--grid-gap);margin-top:16px}
-    .card{background:var(--card);border:1px solid #22303c;border-radius:var(--radius);padding:12px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;min-height:150px;position:relative}
+
+    /* ====== UNIFORM CARD HEIGHT + NO SCROLL (overflow hidden) ====== */
+    .card{
+      background:var(--card);border:1px solid #22303c;border-radius:var(--radius);
+      padding:12px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;
+      min-height:150px;position:relative;
+      height:220px;                    /* fixed, tweak as you like */
+    }
     .note-color{position:absolute;inset:0;border-radius:var(--radius);opacity:.35;pointer-events:none}
-    .card h3{margin:0;font-size:16px}
-    .card .content{white-space:pre-wrap;word-wrap:break-word}
+    .card h3{
+      margin:0;font-size:16px;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis; /* clamp long titles */
+    }
+    .card .content{
+      flex:1;min-height:0;overflow:hidden;   /* hide overflow instead of scrolling */
+      white-space:pre-wrap;word-wrap:break-word;
+    }
+    .meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
+
     .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #22303c;background:#131b24;color:var(--muted);border-radius:999px;padding:6px 10px;font-size:12px}
     .chip button{all:unset;cursor:pointer}
-    .meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
     .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-    .icon-btn{all:unset;border:1px solid #22303c;background:#121923;padding:8px;border-radius:10px;cursor:pointer;display:inline-flex;pointer-events:auto}
+    .icon-btn{all:unset;border:1px solid #22303c;background:#121923;padding:8px;border-radius:10px;cursor:pointer;display:inline-flex;pointer-events:auto;color:var(--ink)}
     .icon-btn:hover{border-color:var(--brand)}
+
     /* Pin states */
     .icon-btn.pin-toggle{transition:transform .15s, background .15s, border-color .15s, box-shadow .15s}
     .icon-btn.pin-toggle.is-pinned{border-color:var(--pin); background:rgba(255,209,102,.12); box-shadow:0 0 0 2px rgba(255,209,102,.25) inset}
@@ -80,6 +98,16 @@
       header{flex-wrap:wrap}
       .toolbar{width:100%}
     }
+  
+    /* ===== Light theme overrides to ensure readable controls ===== */
+    :root[data-theme="light"] .btn{ background:#f1f5f9; border-color:#cbd5e1; color:#0b1220 }
+    :root[data-theme="light"] .btn.primary{ background:linear-gradient(180deg,#ffffff,#f1f5f9); border-color:#cbd5e1; color:#0b1220 }
+    :root[data-theme="light"] .btn.danger{ background:#ffecec; border-color:#fecaca; color:#7f1d1d }
+    :root[data-theme="light"] .icon-btn{ background:#e2e8f0; border-color:#cbd5e1; color:#0b1220 }
+    :root[data-theme="light"] input[type="search"],
+    :root[data-theme="light"] .modal input[type="text"],
+    :root[data-theme="light"] .modal textarea{ background:#ffffff; border-color:#cbd5e1; color:#0b1220 }
+    :root[data-theme="light"] .chip{ background:#f1f5f9; border-color:#cbd5e1; color:#475569 }
   </style>
 </head>
 <body>
@@ -88,10 +116,11 @@
     <img src="https://deyeskay.github.io/hub/sk-download.svg" alt="SK Games logo">
     <span class="t">Sticky Notes</span>
   </header>
+
   <div class="app" id="app">
     <header>
       <div class="logo" title="Sticky Notes">
-        <svg viewBox="0 0 256 256" aria-hidden="true"><rect width="256" height="256" rx="56" fill="#111"/><path d="M60 52h112a12 12 0 0 1 12 12v72l-56 56H60a12 12 0 0 1-12-12V64a12 12 0 0 1 12-12Z" fill="#ffd54f"/><path d="M184 136v40a12 12 0 0 1-12 12h-40Z" fill="#f4b400"/></svg>
+        <svg viewBox="0 0 256 256" aria-hidden="true"><rect width="256" height="256" rx="56" fill="#111"/><path d="M60 52h112a12 12 0 0 1 12 12v72l-56 56H60a12 12 0 0 1-12-12V64a12 12 0  0 1 12-12Z" fill="#ffd54f"/><path d="M184 136v40a12 12 0 0 1-12 12h-40Z" fill="#f4b400"/></svg>
         <div>
           <div>Pasteboard</div>
           <div class="muted" style="font-size:12px">Sticky notes • Pastebin • Offline</div>
@@ -232,8 +261,17 @@
     initTheme();
     themeBtn.addEventListener('click', toggleTheme);
 
-    // Render initial
+    // 🔹 Handle shared-link BEFORE first render (fixes first-load blank)
+    handleSharedLink();
+
+    // Initial render
     render();
+
+    // 🔹 Re-render on BFCache restore / GH Pages cache restores
+    window.addEventListener('pageshow', () => {
+      if (location.hash && location.hash.startsWith('#share=')) handleSharedLink();
+      render();
+    });
 
     // Search
     search.addEventListener('input', ()=>render());
@@ -296,9 +334,6 @@
     // Share dialog
     copyShare.addEventListener('click', (e)=>{ e.preventDefault(); copy(shareUrl.value); copyShare.textContent='Copied!'; setTimeout(()=>copyShare.textContent='Copy',1200); });
 
-    // Handle import from share link on load
-    handleSharedLink();
-
     /** Functions **/
     function readNotes(){
       try{
@@ -332,16 +367,22 @@
         const meta = document.createElement('div'); meta.className='meta';
         const time = document.createElement('span'); time.className='muted'; time.style.fontSize='12px'; time.textContent = timeago(n.updatedAt);
         const actions = document.createElement('div'); actions.className='row';
+
         const pinBtn = iconBtn('📌', n.pinned ? 'Unpin' : 'Pin');
         pinBtn.classList.add('pin-toggle');
         if(n.pinned) pinBtn.classList.add('is-pinned');
         pinBtn.setAttribute('aria-pressed', String(n.pinned));
         pinBtn.addEventListener('click', (ev)=>{ ev.stopPropagation(); n.pinned=!n.pinned; n.updatedAt=Date.now(); save(); render(); });
+
         const shareBtn = iconBtn('🔗', 'Share link');
         shareBtn.addEventListener('click', ()=> shareNote(n));
+
+        const copyBtn = iconBtn('📋', 'Copy body'); // NEW: copy content icon
+        copyBtn.addEventListener('click', (ev)=>{ ev.stopPropagation(); copy(n.body||''); animateCopied(copyBtn); });
+
         const editBtn = iconBtn('✏️', 'Edit'); editBtn.addEventListener('click', ()=> openEditor(n));
         const delBtn = iconBtn('🗑️', 'Delete'); delBtn.classList.add('danger-color'); delBtn.addEventListener('click', (ev)=> { ev.stopPropagation(); del(n.id, n.title); });
-        actions.append(pinBtn,shareBtn,editBtn,delBtn);
+        actions.append(pinBtn,shareBtn,copyBtn,editBtn,delBtn);
         meta.append(time,actions); card.appendChild(meta);
 
         board.appendChild(card);
@@ -488,30 +529,41 @@
       const ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
     }); }
 
+    function animateCopied(btn){
+      const prev = btn.textContent;
+      btn.textContent = '✔️';
+      btn.style.borderColor = '#2dd4bf';
+      setTimeout(()=>{ btn.textContent = prev; btn.style.borderColor = ''; }, 900);
+    }
+
     function escapeHtml(s){ return (s+'').replace(/[&<>\"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c])); }
 
     /** Theme **/
     function initTheme(){
       const t = localStorage.getItem(themeKey)||'dark';
-      document.documentElement.dataset.theme = t; updateThemeLabel();
-      if(t==='light') setLight();
+      document.documentElement.dataset.theme = t;
+      updateThemeLabel();
+      if(t==='light') setLight(); else setDark();
     }
     function toggleTheme(){
       const now = (localStorage.getItem(themeKey)||'dark')==='dark' ? 'light' : 'dark';
       localStorage.setItem(themeKey, now);
+      document.documentElement.dataset.theme = now; // ensure CSS attribute selectors update
       if(now==='light') setLight(); else setDark();
       updateThemeLabel();
     }
     function updateThemeLabel(){ themeBtn.textContent = (localStorage.getItem(themeKey)||'dark')==='dark' ? '🌙 Theme' : '☀️ Theme'; }
     function setLight(){
       const m = new Map(Object.entries({
-        '--bg':'#f4f7fb','--panel':'#ffffff','--card':'#ffffff','--ink':'#0b1220','--muted':'#5b6777'
-      })); for(const [k,v] of m) document.documentElement.style.setProperty(k,v);
+        '--bg':'#f4f7fb','--panel':'#ffffff','--card':'#ffffff','--ink':'#0b1220','--muted':'#5b6777','--text':'#0b1220'
+      }));
+      for(const [k,v] of m) document.documentElement.style.setProperty(k,v);
     }
     function setDark(){
       const m = new Map(Object.entries({
-        '--bg':'#0b0f14','--panel':'#0f141a','--card':'#111821','--ink':'#e6edf3','--muted':'#9aa5b1'
-      })); for(const [k,v] of m) document.documentElement.style.setProperty(k,v);
+        '--bg':'#0b0f14','--panel':'#0f141a','--card':'#111821','--ink':'#e6edf3','--muted':'#9aa5b1','--text':'#e6edf3'
+      }));
+      for(const [k,v] of m) document.documentElement.style.setProperty(k,v);
     }
 
     /** --------------------------------------------------
@@ -553,6 +605,28 @@
       // extra: currentColor fallback
       colorPicker.innerHTML = ''; colorPicker.dataset.selected = '';
       results.push(assertEq('currentColor fallback', currentColor(), colors[0][1]));
+      
+      // 🔸 NEW TESTS: theme functions set CSS vars correctly
+      setLight();
+      results.push(assertEq('theme: setLight sets --bg', document.documentElement.style.getPropertyValue('--bg'), '#f4f7fb'));
+      setDark();
+      results.push(assertEq('theme: setDark sets --bg', document.documentElement.style.getPropertyValue('--bg'), '#0b0f14'));
+
+      // 🔸 NEW TEST: card fixed height respected (>= 220)
+      const longId = uid();
+      notes.push({id:longId, title:'long', body:'x'.repeat(2000), color:'#fff3bf', pinned:false, tags:[], createdAt:now, updatedAt:now});
+      save(); render();
+      const el = document.querySelector(`[data-id="${longId}"]`);
+      const h = el ? el.offsetHeight : 0;
+      results.push(assert('card height >= 220', h >= 220));
+      // cleanup
+      const idx = notes.findIndex(n=>n.id===longId); if(idx> -1){ notes.splice(idx,1); save(); render(); }
+
+      // toggleTheme updates dataset attribute
+      localStorage.setItem(themeKey,'dark'); toggleTheme();
+      results.push(assertEq('toggle -> light sets data-theme', document.documentElement.dataset.theme, 'light'));
+      toggleTheme();
+      results.push(assertEq('toggle -> dark sets data-theme', document.documentElement.dataset.theme, 'dark'));
 
       const failed = results.filter(r=>!r.ok);
       console.groupCollapsed(`Tests: ${results.length-failed.length}/${results.length} passed`);
